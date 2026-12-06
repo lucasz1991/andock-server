@@ -2,11 +2,6 @@
 
 return [
 
-    'andock' => [
-        'bootstrap_token' => env('ANDOCK_BOOTSTRAP_TOKEN'),
-        'admin_token' => env('ANDOCK_ADMIN_TOKEN'),
-    ],
-
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

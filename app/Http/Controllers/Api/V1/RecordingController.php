@@ -30,14 +30,14 @@ class RecordingController extends Controller
 
     public function index(Request $request): JsonResponse
     {
-        $query = Recording::with(['site:id,name', 'agent:id,name'])->latest('recorded_at');
+        $query = Recording::with(['site:id,name', 'agent:id,name'])->whereHas('site', fn ($sites) => $sites->where('user_id', $request->attributes->get('andock_user')->id))->latest('recorded_at');
         if ($request->filled('site_id')) $query->where('site_id', $request->integer('site_id'));
         return response()->json(['recordings' => $query->paginate(min($request->integer('per_page', 25), 100))]);
     }
 
-    public function download(Recording $recording)
+    public function download(Request $request, Recording $recording)
     {
-        abort_unless($recording->status === 'available' && $recording->storage_path, 404);
+        abort_unless($recording->status === 'available' && $recording->storage_path && $recording->site()->where('user_id', $request->attributes->get('andock_user')->id)->exists(), 404);
         return Storage::disk('local')->download($recording->storage_path, $recording->name, ['Content-Type' => $recording->mime_type ?: 'application/octet-stream']);
     }
 }

@@ -7,6 +7,7 @@ use App\Models\Agent;
 use App\Models\AuditLog;
 use App\Models\Device;
 use App\Models\Site;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,23 +18,24 @@ class AgentController extends Controller
     public function enroll(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'bootstrap_token' => ['required', 'string'],
             'agent_id' => ['required', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:120'],
             'site_name' => ['required', 'string', 'max:120'],
             'capabilities' => ['sometimes', 'array'],
         ]);
-        $expected = (string) config('services.andock.bootstrap_token');
-        if ($expected === '' || !hash_equals($expected, $data['bootstrap_token'])) {
-            return response()->json(['message' => 'Bootstrap-Token ungültig.'], 401);
-        }
-        $site = Site::firstOrCreate(['slug' => Str::slug($data['site_name']) ?: 'standort'], ['name' => $data['site_name']]);
+        /** @var User $user */
+        $user = $request->attributes->get('andock_user');
+        $slug = Str::slug($data['site_name']) ?: 'standort';
+        if (Site::where('slug', $slug)->where(function ($query) use ($user) { $query->whereNull('user_id')->orWhere('user_id', '!=', $user->id); })->exists()) $slug .= '-'.$user->id;
+        $existing = Agent::with('site')->where('agent_id', $data['agent_id'])->first();
+        if ($existing && $existing->site?->user_id !== $user->id) return response()->json(['message' => 'Dieser Agent ist bereits einem anderen Benutzer zugeordnet.'], 409);
+        $site = Site::firstOrCreate(['user_id' => $user->id, 'slug' => $slug], ['name' => $data['site_name']]);
         $token = Str::random(64);
         $agent = Agent::updateOrCreate(
             ['agent_id' => $data['agent_id']],
             ['site_id' => $site->id, 'name' => $data['name'], 'token_hash' => hash('sha256', $token), 'capabilities' => $data['capabilities'] ?? [], 'last_seen_at' => now(), 'last_error' => null]
         );
-        AuditLog::create(['site_id' => $site->id, 'agent_id' => $agent->id, 'action' => 'agent.enrolled', 'actor' => 'bootstrap']);
+        AuditLog::create(['site_id' => $site->id, 'agent_id' => $agent->id, 'action' => 'agent.enrolled', 'actor' => 'user:'.$user->id]);
         return response()->json(['agent_id' => $agent->id, 'agent_key' => $agent->agent_id, 'site_id' => $site->id, 'token' => $token], 201);
     }
 

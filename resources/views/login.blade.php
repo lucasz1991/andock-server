@@ -8,10 +8,12 @@
     <p class="mt-3 text-sm leading-6 text-slate-400">Lokaler Agent, Status, Befehle und optionale zentrale Aufnahmen.</p>
     <form method="post" action="{{ route('login.submit') }}" class="mt-8 space-y-4">
         @csrf
-        <label class="block text-sm text-slate-300">Admin-Token<input name="token" type="password" required autofocus class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-cyan-300"></label>
-        @error('token')<p class="text-sm text-rose-300">{{ $message }}</p>@enderror
+        <label class="block text-sm text-slate-300">E-Mail<input name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-cyan-300"></label>
+        <label class="block text-sm text-slate-300">Passwort<input name="password" type="password" required autocomplete="current-password" class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 outline-none focus:border-cyan-300"></label>
+        @if ($errors->any())<div class="space-y-1 text-sm text-rose-300">@foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>@endif
         <button class="w-full rounded-xl bg-cyan-300 px-4 py-3 font-semibold text-slate-950 hover:bg-cyan-200">Dashboard öffnen</button>
     </form>
+    <p class="mt-6 text-sm text-slate-400">Noch kein Konto? <a class="text-cyan-300 hover:text-cyan-200" href="{{ route('register') }}">Jetzt registrieren</a></p>
 </main>
 </body>
 </html>

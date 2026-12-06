@@ -7,7 +7,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Site extends Model
 {
-    protected $fillable = ['name', 'slug'];
+    protected $fillable = ['user_id', 'name', 'slug'];
+    public function user(): BelongsTo { return $this->belongsTo(User::class); }
 
     public function agents(): HasMany { return $this->hasMany(Agent::class); }
     public function devices(): HasMany { return $this->hasMany(Device::class); }

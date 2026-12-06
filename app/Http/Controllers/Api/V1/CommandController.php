@@ -18,6 +18,7 @@ class CommandController extends Controller
     {
         $data = $request->validate(['agent_id' => ['required', 'exists:agents,id'], 'device_id' => ['nullable', 'string', 'max:200'], 'type' => ['required', 'in:'.implode(',', self::TYPES)], 'payload' => ['sometimes', 'array'], 'expires_at' => ['nullable', 'date']]);
         $agent = Agent::findOrFail($data['agent_id']);
+        abort_unless($agent->site()->where('user_id', $request->attributes->get('andock_user')->id)->exists(), 403);
         $command = Command::create(['id' => (string) Str::uuid(), 'site_id' => $agent->site_id, 'agent_id' => $agent->id, 'device_id' => $data['device_id'] ?? null, 'type' => $data['type'], 'payload' => $data['payload'] ?? [], 'expires_at' => $data['expires_at'] ?? now()->addMinutes(5)]);
         AuditLog::create(['site_id' => $agent->site_id, 'agent_id' => $agent->id, 'command_id' => $command->id, 'action' => 'command.queued', 'actor' => 'api']);
         return response()->json(['command' => $command], 202);
