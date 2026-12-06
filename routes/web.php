@@ -9,4 +9,5 @@ Route::get('/register', fn () => view('register'))->name('register');
 Route::post('/register', [DashboardController::class, 'register'])->name('register.submit');
 Route::post('/logout', [DashboardController::class, 'logout'])->name('logout');
 Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.view');
 Route::get('/recordings/{recording}/download', [DashboardController::class, 'download'])->name('recordings.download');
