@@ -7,6 +7,9 @@
 
     RewriteEngine On
 
+    # Always send the document-root request through Laravel, even if Plesk left an index.html placeholder.
+    RewriteRule ^$ index.php [L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
