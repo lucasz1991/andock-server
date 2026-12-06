@@ -20,7 +20,7 @@ class ExampleTest extends TestCase
 
     public function test_a_user_can_register_and_open_the_dashboard(): void
     {
-        $this->post('/register', ['name' => 'Web User', 'email' => 'web@example.com', 'password' => 'secret-pass', 'password_confirmation' => 'secret-pass'])->assertRedirect('/');
+        $this->post('/register', ['name' => 'Web User', 'email' => 'web@example.com', 'password' => 'secret-pass', 'password_confirmation' => 'secret-pass'])->assertRedirect('/dashboard');
         $this->assertAuthenticated();
         $this->get('/')->assertOk();
     }

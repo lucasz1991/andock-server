@@ -18,7 +18,7 @@ class DashboardController extends Controller
         if (!Auth::attempt(['email' => Str::lower(trim($data['email'])), 'password' => $data['password']])) return back()->withErrors(['email' => 'E-Mail-Adresse oder Passwort ist ungültig.'])->onlyInput('email');
         $request->session()->regenerate();
         $request->session()->put('andock_api_token', $this->issueToken($request->user(), 'dashboard'));
-        return redirect()->route('dashboard');
+        return redirect()->route('dashboard.view');
     }
 
     public function register(Request $request)
@@ -28,7 +28,7 @@ class DashboardController extends Controller
         $user = User::create(['name' => trim($data['name']), 'email' => Str::lower(trim($data['email'])), 'password' => $data['password']]);
         if (!$hasUsers) { \App\Models\Site::whereNull('user_id')->update(['user_id' => $user->id]); }
         Auth::login($user); $request->session()->regenerate(); $request->session()->put('andock_api_token', $this->issueToken($user, 'dashboard'));
-        return redirect()->route('dashboard');
+        return redirect()->route('dashboard.view');
     }
 
     public function logout(Request $request)
