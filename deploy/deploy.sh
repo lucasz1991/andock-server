@@ -16,6 +16,8 @@
 # (src-tauri/target/release/bundle/nsis/Andock_<version>_x64-setup.exe, and bundle/deb/Andock_<version>_amd64.deb
 # when it lies there; build products, outside server/) into storage/app/private/desktop, where the dashboard offers
 # them for download, and removes the other installers of the same platform there. Independent of the other steps.
+# plesk: Plesk deploys lucasz1991/andock-server into the same directory. This step puts the committed server/ there
+# as a new commit and lets Plesk deploy it, so a deploy started in Plesk never brings an old state back.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOST=${ANDOCK_DEPLOY_HOST:?set ANDOCK_DEPLOY_HOST, for example root@server}
@@ -154,5 +156,23 @@ stat -c '%U:%G %a %s %n' "$T" "$T"/Andock_*
 echo "Andock $VERSION is offered for download${SUM_DEB:+ (Windows and Linux)}"
 REMOTE
     ;;
-*) echo "usage: $0 pack|upload|apply|app|desktop"; exit 2 ;;
+plesk)
+    # Plesk deploys the repository andock-server, not this one: without this step a deploy there puts an old
+    # state of the app back. The committed server/ becomes one commit on top of it (never forced), then Plesk deploys.
+    cd "$ROOT"
+    URL=${ANDOCK_PLESK_REPO:-https://github.com/lucasz1991/andock-server.git}
+    [ -z "$(git status --porcelain -- .)" ] || { echo "server/ has uncommitted changes: commit them first"; exit 1; }
+    git fetch -q "$URL" main
+    TREE=$(git rev-parse HEAD:server)
+    if [ "$(git rev-parse 'FETCH_HEAD^{tree}')" = "$TREE" ]; then
+        echo "andock-server already carries server/ of $(git rev-parse --short HEAD)"
+    else
+        COMMIT=$(git commit-tree "$TREE" -p FETCH_HEAD -m "Sync with phonydevices/server at $(git rev-parse --short HEAD)")
+        git push "$URL" "$COMMIT:refs/heads/main"
+    fi
+    # Plesk's own steps follow: composer install, npm run build, .env to production, migrate, optimize.
+    ssh -o BatchMode=yes "$HOST" 'plesk ext git --fetch -domain andock.follow-flow.de -name andock-server.git && plesk ext git --deploy -domain andock.follow-flow.de -name andock-server.git'
+    echo "Plesk deployed $(git rev-parse --short HEAD)"
+    ;;
+*) echo "usage: $0 pack|upload|apply|app|desktop|plesk"; exit 2 ;;
 esac

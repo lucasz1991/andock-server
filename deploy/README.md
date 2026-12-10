@@ -10,6 +10,12 @@ So lief das Ausrollen am 2026-12-08:
 
 `deploy/deploy.sh` führt genau diese Schritte aus (`pack`, `upload`, `apply`; Server über `ANDOCK_DEPLOY_HOST`). So lief das zweite Ausrollen am 2026-12-08 mit den Migrationen für Ereignis-Stufen und Direktverbindung.
 
+## Ausrollen über Plesk
+
+In Plesk ist für `andock.follow-flow.de` unter „Git“ das Repository `lucasz1991/andock-server` eingetragen (Zweig `main`, Ziel `/andock-server`, mit Nachschritten: `.env` auf production, `composer install`, `npm run build`, `migrate`, `optimize`). Es ist **nicht** dieses Repository: Ein Deploy in Plesk bringt genau den Stand von `andock-server` auf den Server. Am 2026-12-10 stand dort noch ein früher Stand der App; ein Klick auf „Deploy“ hat damit den laufenden Server überschrieben (alte Anmeldeseite, `/web-api` und die Downloads mit 404, `APP_ENV=local`). Datenbank und `storage/` blieben unberührt.
+
+`ANDOCK_DEPLOY_HOST=root@<server> deploy/deploy.sh plesk` legt den committeten Stand von `server/` als neuen Commit auf `andock-server/main` (nie mit Force, die alte Geschichte bleibt) und startet danach den Deploy in Plesk. Nach jeder Änderung an `server/` diesen Schritt ausführen, dann ist der Knopf in Plesk ungefährlich. Er ersetzt `pack`/`upload`/`apply`, legt aber keine Sicherung unter `/root/backups/` an und schaltet keinen Wartungsmodus. Ein Push nach `andock-server` allein löst nichts aus: Der Webhook ist bei GitHub nicht eingetragen.
+
 ## App „Andock Mobil“ bereitstellen
 
 Die Seite „Geräte“ bietet die App zum Laden an, sobald sie auf dem Server liegt. Die APK ist ein Bauprodukt (`powershell -File android/build-release.ps1` schreibt `vendor/mobil/andock-mobil.apk` und `version.txt` im Wurzelverzeichnis des Repositorys) und gehört nicht zum Paket von `pack`.
