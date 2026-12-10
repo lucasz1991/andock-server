@@ -15,6 +15,7 @@
         "vite": "^7.0.7"
     },
     "dependencies": {
-        "alpinejs": "^3.17.6"
+        "alpinejs": "^3.17.6",
+        "qrcode-generator": "^2.0.4"
     }
 }

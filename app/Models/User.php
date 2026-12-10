@@ -14,7 +14,10 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public function apiTokens(): HasMany { return $this->hasMany(ApiToken::class); }
+    public function apiTokens(): HasMany
+    {
+        return $this->hasMany(ApiToken::class);
+    }
 
     /**
      * The attributes that are mass assignable.
@@ -47,6 +50,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'notify_events' => 'boolean',
         ];
     }
 }

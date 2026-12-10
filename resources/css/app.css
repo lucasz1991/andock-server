@@ -5,7 +5,196 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+@font-face {
+    font-family: 'Geist';
+    src: url('../fonts/Geist-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* Same palette as the Andock desktop client (src/style.css). */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-ground: #060707;
+    --color-core: #0e1011;
+    --color-raised: #141718;
+    --color-hair: rgb(255 255 255 / 0.08);
+    --color-ink: #edf0ef;
+    --color-muted: #8a9491;
+    --color-faint: #59625f;
+    --color-accent: #3ccf9b;
+    --color-accent-ink: #04170f;
+    --color-warn: #e8a85e;
+    --color-danger: #e9736a;
+    /* plain motion on the camera wall, between warn and faint */
+    --color-motion: #d8c35a;
+}
+
+@layer base {
+    html {
+        color-scheme: dark;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-2xl border border-hair bg-core p-5;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-lg border border-hair bg-raised px-3 py-1.5 text-sm text-ink transition-colors hover:border-white/25 disabled:cursor-not-allowed disabled:text-faint disabled:hover:border-hair;
+    }
+
+    .btn-primary {
+        @apply border-transparent bg-accent font-medium text-accent-ink hover:border-transparent hover:bg-accent/85;
+    }
+
+    .field {
+        @apply w-full rounded-lg border border-hair bg-ground px-3 py-2 text-sm text-ink outline-none placeholder:text-faint focus:border-accent;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap;
+    }
+
+    .badge-online {
+        @apply bg-accent/15 text-accent;
+    }
+
+    .badge-delayed {
+        @apply bg-warn/15 text-warn;
+    }
+
+    .badge-offline {
+        @apply bg-white/5 text-muted;
+    }
+
+    .badge-failed {
+        @apply bg-danger/15 text-danger;
+    }
+
+    /* ---- camera wall: same look as the approved design (pages "Übersicht" and "Überwachung") ---- */
+    .chip {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-hair px-3 py-1 text-sm whitespace-nowrap text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+    }
+
+    .chip-on {
+        @apply border-white/15 bg-white/10 text-ink;
+    }
+
+    .seg {
+        @apply inline-flex gap-0.5 rounded-lg border border-hair p-0.5;
+    }
+
+    .seg > button {
+        @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent;
+    }
+
+    .seg > button[aria-pressed='true'] {
+        @apply bg-white/10 text-ink;
+    }
+
+    .switch {
+        @apply relative h-[18px] w-[30px] shrink-0 rounded-full bg-white/15 transition-colors;
+    }
+
+    .switch::after {
+        @apply absolute top-[3px] left-[3px] size-3 rounded-full bg-muted transition-transform content-[''];
+    }
+
+    [aria-checked='true'] > .switch {
+        @apply bg-accent/40;
+    }
+
+    [aria-checked='true'] > .switch::after {
+        @apply translate-x-3 bg-accent;
+    }
+
+    .state {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-transparent px-2 py-0.5 text-xs font-semibold whitespace-nowrap;
+    }
+
+    .state-event {
+        @apply bg-danger text-[#1a0806];
+    }
+
+    .state-armed {
+        @apply border-accent/50 bg-accent-ink/80 text-accent;
+    }
+
+    .state-problem {
+        @apply bg-warn text-[#1f1204];
+    }
+
+    .state-starting {
+        @apply border-warn/40 bg-black/60 text-warn;
+    }
+
+    .state-idle {
+        @apply border-white/15 bg-black/60 text-muted;
+    }
+
+    .tile {
+        @apply relative aspect-video overflow-hidden rounded-xl border border-hair bg-[#0b0d0e] outline-none focus-visible:ring-2 focus-visible:ring-accent;
+    }
+
+    .tile-event {
+        @apply border-2 border-danger ring-3 ring-danger/20;
+    }
+
+    .tile-offline {
+        background: repeating-linear-gradient(135deg, var(--color-core) 0 12px, #121516 12px 24px);
+    }
+
+    .tile-shade {
+        @apply pointer-events-none absolute inset-0;
+        background: linear-gradient(180deg, rgb(0 0 0 / 0.55) 0, transparent 34%, transparent 62%, rgb(0 0 0 / 0.7) 100%);
+    }
+
+    .pill {
+        @apply inline-flex min-w-0 items-center gap-1.5 overflow-hidden rounded-full bg-black/55 px-2 py-0.5 text-xs whitespace-nowrap text-ink/90;
+    }
+
+    .level-alarm {
+        @apply text-danger;
+    }
+
+    .level-detected {
+        @apply text-warn;
+    }
+
+    .level-motion {
+        @apply text-motion;
+    }
+
+    /* timeline marks: shape and colour per level */
+    .mark {
+        @apply inline-block shrink-0;
+    }
+
+    .mark-alarm {
+        @apply size-[9px] rotate-45 bg-danger;
+    }
+
+    .mark-detected {
+        @apply h-3.5 w-1 rounded-[1px] bg-warn;
+    }
+
+    .mark-motion {
+        @apply h-[7px] w-[3px] rounded-[1px] bg-motion;
+    }
+
+    .day-track {
+        background-image: linear-gradient(90deg, var(--color-hair) 1px, transparent 1px);
+        background-size: 12.5% 100%;
+    }
+
+    .day-mark {
+        @apply absolute top-1/2 grid h-5 w-3 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-accent;
+    }
 }

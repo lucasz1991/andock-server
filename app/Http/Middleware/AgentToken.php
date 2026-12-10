@@ -17,6 +17,10 @@ class AgentToken
             $agent = Agent::find($command->agent_id);
         }
         $token = $request->bearerToken();
+        if (!$agent && $token && !$request->route('agent') && !$request->route('command')) {
+            // Routes without an agent or command in the path, such as the recording upload.
+            $agent = Agent::where('token_hash', hash('sha256', $token))->first();
+        }
         if (!$agent || !$token || !hash_equals($agent->token_hash, hash('sha256', $token))) {
             return response()->json(['message' => 'Agent nicht authentifiziert.'], 401);
         }

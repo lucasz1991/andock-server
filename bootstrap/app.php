@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'agent.token' => \App\Http\Middleware\AgentToken::class,
             'user.token' => \App\Http\Middleware\UserToken::class,
+            'user.session' => \App\Http\Middleware\SessionUser::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
